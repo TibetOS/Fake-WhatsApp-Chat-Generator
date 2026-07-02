@@ -37,6 +37,7 @@ export function ControlPanel({
   const [reactions, setReactions] = useState("")
   const [replyTo, setReplyTo] = useState("")
   const [image, setImage] = useState("")
+  const [voiceDuration, setVoiceDuration] = useState("")
   const [editingId, setEditingId] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -72,8 +73,9 @@ export function ControlPanel({
   const handleSubmit = (e: { preventDefault(): void }) => {
     e.preventDefault()
     const hasImage = !isSystem && Boolean(image)
-    // Image-only messages are fine; system notices still need text.
-    if (!text.trim() && !hasImage) return
+    const trimmedVoice = !isSystem ? voiceDuration.trim() : ""
+    // Image-only and voice-note messages are fine; everything else needs text.
+    if (!text.trim() && !hasImage && !trimmedVoice) return
 
     const trimmedDate = date.trim()
     const trimmedReactions = reactions.trim()
@@ -92,6 +94,7 @@ export function ControlPanel({
       reactions: (!isSystem && trimmedReactions) || undefined,
       replyTo: (!isSystem && replyTo) || undefined,
       image: hasImage ? image : undefined,
+      voiceDuration: trimmedVoice || undefined,
     }
 
     if (editingId) {
@@ -104,6 +107,7 @@ export function ControlPanel({
     setDate("")
     setReactions("")
     setReplyTo("")
+    setVoiceDuration("")
     clearImage()
   }
 
@@ -117,6 +121,7 @@ export function ControlPanel({
     setReactions(msg.reactions ?? "")
     setReplyTo(msg.replyTo ?? "")
     setImage(msg.image ?? "")
+    setVoiceDuration(msg.voiceDuration ?? "")
     if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
@@ -126,6 +131,7 @@ export function ControlPanel({
     setDate("")
     setReactions("")
     setReplyTo("")
+    setVoiceDuration("")
     clearImage()
   }
 
@@ -409,6 +415,24 @@ export function ControlPanel({
             </div>
           )}
 
+          {!isSystem && (
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">
+                Voice note duration{" "}
+                <span className="text-gray-400 font-normal">
+                  (optional — renders as a voice message)
+                </span>
+              </label>
+              <input
+                type="text"
+                value={voiceDuration}
+                onChange={(e) => setVoiceDuration(e.target.value)}
+                placeholder="0:14"
+                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#008069]/30 focus:border-[#008069]"
+              />
+            </div>
+          )}
+
           <div>
             <label className="block text-sm text-gray-600 mb-1">
               Date separator{" "}
@@ -480,7 +504,9 @@ export function ControlPanel({
                 {/* Message preview */}
                 <div className="flex-1 min-w-0">
                   <p className="text-gray-800 truncate">
-                    {msg.text || (msg.image ? "📷 Photo" : "")}
+                    {msg.voiceDuration
+                      ? `🎤 Voice message (${msg.voiceDuration})`
+                      : msg.text || (msg.image ? "📷 Photo" : "")}
                   </p>
                   <p className="text-xs text-gray-400">
                     {msg.sender === "me"

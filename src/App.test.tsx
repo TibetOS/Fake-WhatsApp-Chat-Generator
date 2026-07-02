@@ -292,3 +292,52 @@ describe("media messages", () => {
     expect(screen.queryByLabelText("Attach image")).not.toBeInTheDocument()
   })
 })
+
+describe("voice notes", () => {
+  it("adds a voice note without text and renders duration in the bubble", () => {
+    render(<App />)
+    fireEvent.change(screen.getByPlaceholderText("0:14"), {
+      target: { value: "0:23" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
+
+    // Duration renders in the bubble, and the list labels it as a voice note.
+    expect(screen.getByText("0:23")).toBeInTheDocument()
+    expect(screen.getByText("🎤 Voice message (0:23)")).toBeInTheDocument()
+  })
+
+  it("hides the voice control for system messages", () => {
+    render(<App />)
+    expect(screen.getByPlaceholderText("0:14")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "System" }))
+
+    expect(screen.queryByPlaceholderText("0:14")).not.toBeInTheDocument()
+  })
+
+  it("round-trips voice duration through the edit flow", () => {
+    render(<App />)
+    fireEvent.change(screen.getByPlaceholderText("0:14"), {
+      target: { value: "1:05" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
+
+    const editButtons = screen.getAllByTitle("Edit")
+    fireEvent.click(editButtons[editButtons.length - 1])
+    expect(screen.getByPlaceholderText("0:14")).toHaveValue("1:05")
+
+    // Clearing the duration turns it back into a text message.
+    fireEvent.change(screen.getByPlaceholderText("0:14"), {
+      target: { value: "" },
+    })
+    fireEvent.change(screen.getByPlaceholderText("Type your message..."), {
+      target: { value: "No longer a voice note" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }))
+
+    expect(screen.queryByText("1:05")).not.toBeInTheDocument()
+    expect(
+      screen.getAllByText("No longer a voice note").length,
+    ).toBeGreaterThan(0)
+  })
+})
