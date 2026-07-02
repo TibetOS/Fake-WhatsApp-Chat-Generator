@@ -25,12 +25,21 @@ const WAVEFORM_HEIGHTS = [
 // WhatsApp renders short emoji-only messages large and without a bubble.
 function isBigEmoji(text: string): boolean {
   const t = text.trim()
-  if (!t || t.length > 32) return false
+  // 64 leaves room for three ZWJ sequences (a family emoji is ~11 units).
+  if (!t || t.length > 64) return false
+  // Degrade to a normal bubble on engines without Intl.Segmenter.
+  if (typeof Intl === "undefined" || !Intl.Segmenter) return false
   const clusters = [
     ...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(t),
-  ].map((s) => s.segment)
-  if (clusters.length > 3) return false
-  return clusters.every((c) => /\p{Extended_Pictographic}/u.test(c))
+  ]
+    .map((s) => s.segment)
+    // Spaces/newlines between emojis don't disqualify ("😂 🔥").
+    .filter((c) => !/^\s+$/.test(c))
+  if (clusters.length === 0 || clusters.length > 3) return false
+  // Regional indicators (flag pairs like 🇺🇸) lack Extended_Pictographic.
+  return clusters.every((c) =>
+    /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u.test(c),
+  )
 }
 
 export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps) {

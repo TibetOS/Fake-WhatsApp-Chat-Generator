@@ -189,7 +189,7 @@ export const ChatPreview = forwardRef<HTMLDivElement, ChatPreviewProps>(
 
     useEffect(() => {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-    }, [messages])
+    }, [messages, config.showTyping])
 
     const frameRadius = isIPhone ? "44px" : "32px"
     const frameHeight = isIPhone ? "740px" : "700px"

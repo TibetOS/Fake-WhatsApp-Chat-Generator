@@ -329,6 +329,23 @@ describe("voice notes", () => {
     ).toBe(true)
   })
 
+  it("renders flags, spaced emojis, and ZWJ sequences as big emoji", () => {
+    render(<App />)
+    const textarea = screen.getByPlaceholderText("Type your message...")
+    const addBtn = screen.getByRole("button", { name: "Add Message" })
+
+    // Flag (regional indicators) + space + emoji, and a triple family
+    // ZWJ sequence (33 chars — over the old 32 cap) must both go large.
+    for (const value of ["🇺🇸 🔥", "👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦"]) {
+      fireEvent.change(textarea, { target: { value } })
+      fireEvent.click(addBtn)
+      const nodes = screen.getAllByText(value)
+      expect(
+        nodes.some((el) => el.className.includes("text-[38px]")),
+      ).toBe(true)
+    }
+  })
+
   it("keeps normal styling for mixed emoji-and-text messages", () => {
     render(<App />)
     fireEvent.change(screen.getByPlaceholderText("Type your message..."), {
