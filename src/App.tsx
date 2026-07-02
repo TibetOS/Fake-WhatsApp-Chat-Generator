@@ -64,6 +64,7 @@ const INITIAL_CONFIG: ChatConfig = {
   phoneType: "android",
   statusBarTime: "9:41",
   batteryLevel: 100,
+  showTyping: false,
 }
 
 function App() {

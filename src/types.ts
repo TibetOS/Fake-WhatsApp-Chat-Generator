@@ -34,4 +34,6 @@ export type ChatConfig = {
   // Device status bar (kept deterministic so exports are reproducible)
   statusBarTime: string
   batteryLevel: number
+  // Renders a typing-dots bubble at the end of the conversation.
+  showTyping: boolean
 }
