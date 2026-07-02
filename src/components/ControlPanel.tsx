@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
+import type { ChangeEvent } from "react"
 import type {
   Message,
   MessageSender,
@@ -35,13 +36,33 @@ export function ControlPanel({
   const [date, setDate] = useState("")
   const [reactions, setReactions] = useState("")
   const [replyTo, setReplyTo] = useState("")
+  const [image, setImage] = useState("")
   const [editingId, setEditingId] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const isSystem = sender === "system"
 
+  const clearImage = () => {
+    setImage("")
+    if (fileInputRef.current) fileInputRef.current.value = ""
+  }
+
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    // Read locally into a data URL — nothing ever leaves the browser.
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === "string") setImage(reader.result)
+    }
+    reader.readAsDataURL(file)
+  }
+
   const handleSubmit = (e: { preventDefault(): void }) => {
     e.preventDefault()
-    if (!text.trim()) return
+    const hasImage = !isSystem && Boolean(image)
+    // Image-only messages are fine; system notices still need text.
+    if (!text.trim() && !hasImage) return
 
     const trimmedDate = date.trim()
     const trimmedReactions = reactions.trim()
@@ -56,9 +77,10 @@ export function ControlPanel({
       // Explicitly undefined when cleared so edits drop stale values even if
       // the update handler ever switches to merge semantics.
       date: trimmedDate || undefined,
-      // System notices carry no reactions or reply quote.
+      // System notices carry no reactions, reply quote, or image.
       reactions: (!isSystem && trimmedReactions) || undefined,
       replyTo: (!isSystem && replyTo) || undefined,
+      image: hasImage ? image : undefined,
     }
 
     if (editingId) {
@@ -71,6 +93,7 @@ export function ControlPanel({
     setDate("")
     setReactions("")
     setReplyTo("")
+    clearImage()
   }
 
   const handleEdit = (msg: Message) => {
@@ -82,6 +105,8 @@ export function ControlPanel({
     setDate(msg.date ?? "")
     setReactions(msg.reactions ?? "")
     setReplyTo(msg.replyTo ?? "")
+    setImage(msg.image ?? "")
+    if (fileInputRef.current) fileInputRef.current.value = ""
   }
 
   const handleCancelEdit = () => {
@@ -90,6 +115,7 @@ export function ControlPanel({
     setDate("")
     setReactions("")
     setReplyTo("")
+    clearImage()
   }
 
   return (
@@ -337,6 +363,41 @@ export function ControlPanel({
             </div>
           )}
 
+          {!isSystem && (
+            <div>
+              <label className="block text-sm text-gray-600 mb-1">
+                Image{" "}
+                <span className="text-gray-400 font-normal">
+                  (optional, stays in your browser)
+                </span>
+              </label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                aria-label="Attach image"
+                onChange={handleImageChange}
+                className="w-full text-sm text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-gray-100 file:text-gray-700 file:text-sm file:cursor-pointer hover:file:bg-gray-200 cursor-pointer"
+              />
+              {image && (
+                <div className="flex items-center gap-2 mt-2">
+                  <img
+                    src={image}
+                    alt="preview"
+                    className="w-12 h-12 rounded object-cover border border-gray-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={clearImage}
+                    className="text-xs text-red-500 hover:underline cursor-pointer"
+                  >
+                    Remove image
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           <div>
             <label className="block text-sm text-gray-600 mb-1">
               Date separator{" "}
@@ -407,7 +468,9 @@ export function ControlPanel({
                 />
                 {/* Message preview */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-gray-800 truncate">{msg.text}</p>
+                  <p className="text-gray-800 truncate">
+                    {msg.text || (msg.image ? "📷 Photo" : "")}
+                  </p>
                   <p className="text-xs text-gray-400">
                     {msg.sender === "me"
                       ? "You"

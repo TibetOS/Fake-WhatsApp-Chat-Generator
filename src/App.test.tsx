@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor } from "@testing-library/react"
 import { describe, it, expect } from "vitest"
 import { App } from "./App"
 
@@ -217,5 +217,64 @@ describe("reactions & replies", () => {
 
     expect(screen.queryByPlaceholderText("👍 ❤️ 😂")).not.toBeInTheDocument()
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument()
+  })
+})
+
+describe("media messages", () => {
+  const attachImage = async () => {
+    const file = new File(["fake-bytes"], "photo.png", { type: "image/png" })
+    fireEvent.change(screen.getByLabelText("Attach image"), {
+      target: { files: [file] },
+    })
+    // FileReader is async; wait for the preview thumbnail.
+    await waitFor(() =>
+      expect(screen.getByAltText("preview")).toBeInTheDocument(),
+    )
+  }
+
+  it("attaches an image and renders it in the chat with a caption", async () => {
+    render(<App />)
+    await attachImage()
+
+    fireEvent.change(screen.getByPlaceholderText("Type your message..."), {
+      target: { value: "Look at this!" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
+
+    expect(screen.getByAltText("attached image")).toBeInTheDocument()
+    expect(screen.getAllByText("Look at this!").length).toBeGreaterThan(0)
+  })
+
+  it("allows image-only messages without a caption", async () => {
+    render(<App />)
+    await attachImage()
+
+    fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
+
+    expect(screen.getByAltText("attached image")).toBeInTheDocument()
+    // The message list labels caption-less images as a photo.
+    expect(screen.getByText("📷 Photo")).toBeInTheDocument()
+  })
+
+  it("removing the picked image restores text-only composing", async () => {
+    render(<App />)
+    await attachImage()
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove image" }))
+    expect(screen.queryByAltText("preview")).not.toBeInTheDocument()
+
+    // Submitting with no text and no image is a no-op.
+    const before = screen.getAllByTitle("Delete").length
+    fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
+    expect(screen.getAllByTitle("Delete")).toHaveLength(before)
+  })
+
+  it("hides the image control for system messages", () => {
+    render(<App />)
+    expect(screen.getByLabelText("Attach image")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: "System" }))
+
+    expect(screen.queryByLabelText("Attach image")).not.toBeInTheDocument()
   })
 })
