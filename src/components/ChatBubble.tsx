@@ -93,12 +93,12 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
             style={{ minWidth: "190px" }}
           >
             {/* Play button */}
-            <svg width="24" height="24" viewBox="0 0 24 24" fill={timestampColor}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill={textColor}>
               <path d="M8 5v14l11-7z" />
             </svg>
-            {/* Static waveform */}
+            {/* Static waveform — spreads to fill however wide the bubble gets */}
             <div
-              className="flex items-center gap-[2px] flex-1"
+              className="flex items-center justify-between flex-1"
               style={{ height: "17px" }}
             >
               {WAVEFORM_HEIGHTS.map((h, i) => (
@@ -108,8 +108,8 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
                   style={{
                     width: "3px",
                     height: `${h}px`,
-                    backgroundColor: timestampColor,
-                    opacity: 0.75,
+                    backgroundColor: textColor,
+                    opacity: 0.4,
                   }}
                 />
               ))}
