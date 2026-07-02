@@ -50,6 +50,17 @@ export function ControlPanel({
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.")
+      clearImage()
+      return
+    }
+    // Huge data URLs in state make rendering and PNG export crawl.
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Please choose an image smaller than 5MB.")
+      clearImage()
+      return
+    }
     // Read locally into a data URL — nothing ever leaves the browser.
     const reader = new FileReader()
     reader.onload = () => {

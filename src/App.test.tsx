@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react"
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi } from "vitest"
 import { App } from "./App"
 
 describe("App", () => {
@@ -267,6 +267,20 @@ describe("media messages", () => {
     const before = screen.getAllByTitle("Delete").length
     fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
     expect(screen.getAllByTitle("Delete")).toHaveLength(before)
+  })
+
+  it("rejects non-image files with a warning", () => {
+    const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {})
+    render(<App />)
+
+    const file = new File(["nope"], "doc.pdf", { type: "application/pdf" })
+    fireEvent.change(screen.getByLabelText("Attach image"), {
+      target: { files: [file] },
+    })
+
+    expect(alertSpy).toHaveBeenCalled()
+    expect(screen.queryByAltText("preview")).not.toBeInTheDocument()
+    alertSpy.mockRestore()
   })
 
   it("hides the image control for system messages", () => {

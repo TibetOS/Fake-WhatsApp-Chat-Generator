@@ -109,8 +109,13 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
         )}
 
         <div
-          className="float-right flex items-center gap-[3px] relative"
-          // Only tuck the timestamp into the last text line when there is one.
+          // With caption text the timestamp floats into the reserved spacer on
+          // the last line. Without text the bubble has no in-flow content
+          // after the image to contain the float, so it would overflow the
+          // bubble's bottom — render it in-flow and right-justified instead.
+          className={`flex items-center gap-[3px] relative ${
+            message.text ? "float-right" : "justify-end"
+          }`}
           style={{ marginTop: message.text ? "-10px" : "0px" }}
         >
           <span
