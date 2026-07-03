@@ -39,6 +39,13 @@ describe("parseScript", () => {
     expect(msgs[0].timestamp).toBe("10:30")
   })
 
+  it("ignores lines with a speaker prefix but no message content", () => {
+    const msgs = parseScript("Me: hello\nSarah: \nMe: world")
+    expect(msgs).toHaveLength(2)
+    expect(msgs[0].text).toBe("hello")
+    expect(msgs[1].text).toBe("world")
+  })
+
   it("returns an empty list for empty input", () => {
     expect(parseScript("")).toEqual([])
     expect(parseScript("   \n  ")).toEqual([])

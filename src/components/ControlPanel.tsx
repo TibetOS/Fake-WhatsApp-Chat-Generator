@@ -55,7 +55,8 @@ export function ControlPanel({
   const isSystem = sender === "system"
 
   const handleBulkAdd = () => {
-    const parsed = parseScript(script)
+    // Start bulk timestamps from the compose form's Time field.
+    const parsed = parseScript(script, timestamp)
     if (parsed.length === 0) return
     if (
       replaceOnBulk &&

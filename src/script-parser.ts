@@ -42,11 +42,15 @@ export function parseScript(
     if (!line) continue
 
     const match = LINE_RE.exec(line)
-    if (match && match[2].trim()) {
+    if (match) {
+      const text = match[2].trim()
+      // A speaker prefix with no content ("Sarah: ") is noise — skip it
+      // rather than gluing the literal line onto the previous message.
+      if (!text) continue
       const speaker = match[1].trim()
       const sender = ME_ALIASES.has(speaker.toLowerCase()) ? "me" : "them"
       messages.push({
-        text: match[2].trim(),
+        text,
         sender,
         timestamp: formatTime(minutes),
         status: "read",
