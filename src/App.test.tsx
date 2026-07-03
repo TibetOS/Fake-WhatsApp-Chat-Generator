@@ -397,6 +397,42 @@ describe("autosave", () => {
   })
 })
 
+describe("bulk add", () => {
+  it("builds a thread from a pasted script", () => {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText("Dialogue script"), {
+      target: { value: "Me: Bulk one\nSarah: Bulk two" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Add to chat" }))
+
+    expect(screen.getAllByText("Bulk one").length).toBeGreaterThan(0)
+    expect(screen.getAllByText("Bulk two").length).toBeGreaterThan(0)
+    // The textarea clears after a successful add.
+    expect(screen.getByLabelText("Dialogue script")).toHaveValue("")
+  })
+
+  it("replace mode swaps out the existing conversation", () => {
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true)
+    render(<App />)
+    fireEvent.click(screen.getByRole("checkbox", { name: /replace existing/i }))
+    fireEvent.change(screen.getByLabelText("Dialogue script"), {
+      target: { value: "Me: Fresh start" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Add to chat" }))
+
+    expect(screen.getAllByText("Fresh start").length).toBeGreaterThan(0)
+    expect(screen.queryByText(/Hey! How are you/)).not.toBeInTheDocument()
+    confirmSpy.mockRestore()
+  })
+
+  it("does nothing for an empty script", () => {
+    render(<App />)
+    const before = screen.getAllByTitle("Delete").length
+    fireEvent.click(screen.getByRole("button", { name: "Add to chat" }))
+    expect(screen.getAllByTitle("Delete")).toHaveLength(before)
+  })
+})
+
 describe("responsible use", () => {
   it("shows the watermark by default and allows turning it off", () => {
     render(<App />)
