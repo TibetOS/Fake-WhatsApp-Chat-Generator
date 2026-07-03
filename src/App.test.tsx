@@ -2,6 +2,16 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react"
 import { describe, it, expect, vi } from "vitest"
 import { App } from "./App"
 
+// jsdom cannot rasterize DOM nodes; return a stub canvas so export flows
+// can be exercised end-to-end.
+vi.mock("html-to-image", () => ({
+  toCanvas: vi.fn(async () => ({
+    toDataURL: () => "data:image/png;base64,AAAA",
+    toBlob: (cb: (b: Blob | null) => void) =>
+      cb(new Blob(["x"], { type: "image/png" })),
+  })),
+}))
+
 describe("App", () => {
   it("renders the app title", () => {
     render(<App />)
@@ -170,8 +180,7 @@ describe("reactions & replies", () => {
 
   it("adds a reply that renders the quoted message inside the bubble", () => {
     render(<App />)
-    // Default sender is the contact, so the only combobox is "Reply to".
-    const replySelect = screen.getByRole("combobox")
+    const replySelect = screen.getByLabelText("Reply to message")
     const options = replySelect.querySelectorAll("option")
     // options[0] is "None"; options[1] is the first quotable message.
     fireEvent.change(replySelect, { target: { value: options[1].value } })
@@ -216,7 +225,9 @@ describe("reactions & replies", () => {
     fireEvent.click(screen.getByRole("button", { name: "System" }))
 
     expect(screen.queryByPlaceholderText("👍 ❤️ 😂")).not.toBeInTheDocument()
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument()
+    expect(
+      screen.queryByLabelText("Reply to message"),
+    ).not.toBeInTheDocument()
   })
 })
 
@@ -290,6 +301,54 @@ describe("media messages", () => {
     fireEvent.click(screen.getByRole("button", { name: "System" }))
 
     expect(screen.queryByLabelText("Attach image")).not.toBeInTheDocument()
+  })
+})
+
+describe("export options", () => {
+  it("downloads at the selected format and scale", async () => {
+    const { toCanvas } = await import("html-to-image")
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {})
+    render(<App />)
+
+    fireEvent.change(screen.getByLabelText("Export format"), {
+      target: { value: "webp" },
+    })
+    fireEvent.change(screen.getByLabelText("Export scale"), {
+      target: { value: "3" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Download WEBP" }))
+
+    await waitFor(() => expect(clickSpy).toHaveBeenCalled())
+    expect(toCanvas).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ pixelRatio: 3 }),
+    )
+    clickSpy.mockRestore()
+  })
+
+  it("copies a PNG to the clipboard", async () => {
+    const write = vi.fn(async () => {})
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { write } })
+    vi.stubGlobal(
+      "ClipboardItem",
+      class {
+        items: Record<string, Blob>
+        constructor(items: Record<string, Blob>) {
+          this.items = items
+        }
+      },
+    )
+    try {
+      render(<App />)
+
+      fireEvent.click(screen.getByRole("button", { name: "Copy" }))
+
+      await waitFor(() => expect(write).toHaveBeenCalled())
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })
 

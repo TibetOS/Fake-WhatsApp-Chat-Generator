@@ -37,3 +37,12 @@ export type ChatConfig = {
   // Renders a typing-dots bubble at the end of the conversation.
   showTyping: boolean
 }
+
+export type ExportFormat = "png" | "jpeg" | "webp"
+
+export type ExportOptions = {
+  mode: "download" | "copy"
+  format: ExportFormat
+  // Device-pixel multiplier for the rendered 375px-wide frame.
+  scale: number
+}
