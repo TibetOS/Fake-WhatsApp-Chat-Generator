@@ -87,7 +87,11 @@ function loadSaved(): { messages: Message[]; config: ChatConfig } | null {
     const saved = parsed as { messages: Message[]; config: ChatConfig }
     return {
       messages: saved.messages.filter(
-        (m) => m && typeof m.id === "string" && typeof m.text === "string",
+        (m) =>
+          m &&
+          typeof m.id === "string" &&
+          typeof m.text === "string" &&
+          (m.sender === "me" || m.sender === "them" || m.sender === "system"),
       ),
       // Merge over defaults so configs saved before newer fields existed
       // still load with sensible values.
@@ -107,23 +111,35 @@ function App() {
   )
   const phoneRef = useRef<HTMLDivElement>(null)
 
-  // Autosave. Chats with several images can exceed the localStorage quota;
-  // failing to save must never break the editor.
+  // Autosave, debounced: serializing chats with embedded images on every
+  // keystroke (contact name, battery slider…) would jank the UI. Failing to
+  // save must never break the editor.
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ messages, config }))
-    } catch (err) {
-      console.warn("Autosave failed (storage quota?):", err)
+    // Pristine state (first visit or just reset) keeps storage empty, so
+    // future versions of the demo conversation aren't shadowed by a saved
+    // copy of the old one.
+    if (messages === INITIAL_MESSAGES && config === INITIAL_CONFIG) {
+      try {
+        localStorage.removeItem(STORAGE_KEY)
+      } catch {
+        // Ignore storage failures.
+      }
+      return
     }
+
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ messages, config }))
+      } catch (err) {
+        console.warn("Autosave failed (storage quota?):", err)
+      }
+    }, 1000)
+    return () => clearTimeout(timer)
   }, [messages, config])
 
   const handleReset = useCallback(() => {
     if (!confirm("Reset the chat to the demo conversation?")) return
-    try {
-      localStorage.removeItem(STORAGE_KEY)
-    } catch {
-      // Ignore storage failures; state reset below still applies.
-    }
+    // The autosave effect sees the pristine references and clears storage.
     setMessages(INITIAL_MESSAGES)
     setConfig(INITIAL_CONFIG)
   }, [])

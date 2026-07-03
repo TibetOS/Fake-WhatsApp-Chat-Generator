@@ -354,13 +354,20 @@ describe("export options", () => {
 
 describe("autosave", () => {
   it("restores the chat after unmounting and remounting", () => {
-    const first = render(<App />)
-    fireEvent.change(screen.getByPlaceholderText("Type your message..."), {
-      target: { value: "Persist me" },
-    })
-    fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
-    expect(screen.getAllByText("Persist me").length).toBeGreaterThan(0)
-    first.unmount()
+    // Autosave is debounced; advance fake timers to flush the write.
+    vi.useFakeTimers()
+    try {
+      const first = render(<App />)
+      fireEvent.change(screen.getByPlaceholderText("Type your message..."), {
+        target: { value: "Persist me" },
+      })
+      fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
+      expect(screen.getAllByText("Persist me").length).toBeGreaterThan(0)
+      vi.advanceTimersByTime(1000)
+      first.unmount()
+    } finally {
+      vi.useRealTimers()
+    }
 
     render(<App />)
     expect(screen.getAllByText("Persist me").length).toBeGreaterThan(0)
