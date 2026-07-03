@@ -10,11 +10,12 @@
 > files in this repo so they are immediately actionable.
 >
 > **Implementation status (July 2026):** Phase 1 and the Phase 2 message-richness
-> set are implemented. PR #4 (deterministic chrome) is merged; items #2–#7, #10,
-> #12 (autosave), and #18 are in review as a stacked series — merge order:
-> **#3 (CI) → #5 → #6 → #7 → #8 → #9 → #10 → #11 → #12 → #13**. Items in §4 are
-> annotated inline. Next up after the stack lands: JSON/`.txt` import, shareable
-> URLs, bulk entry, then Phase 3 (group chats, video export).
+> set are implemented. PR #4 (deterministic chrome) is merged; roadmap items 2–7,
+> 10, 12 (autosave), and 18 are in review as a stacked series — merge order:
+> **PR #3 (CI) → PR #5 → PR #6 → PR #7 → PR #8 → PR #9 → PR #10 → PR #11 →
+> PR #12 → PR #13**. Items in §4 are annotated inline. Next up after the stack
+> lands: JSON/`.txt` import, shareable URLs, bulk entry, then Phase 3 (group
+> chats, video export).
 
 ---
 
