@@ -36,6 +36,9 @@ export type ChatConfig = {
   batteryLevel: number
   // Renders a typing-dots bubble at the end of the conversation.
   showTyping: boolean
+  // Small "generated" watermark at the end of the chat (on by default as a
+  // responsible-use guardrail; can be turned off).
+  showWatermark: boolean
 }
 
 export type ExportFormat = "png" | "jpeg" | "webp"

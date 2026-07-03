@@ -1,73 +1,40 @@
-# React + TypeScript + Vite
+# Fake WhatsApp Chat Generator
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Create realistic WhatsApp conversation screenshots for **mockups, demos, tutorials, and entertainment** — entirely in your browser.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Faithful WhatsApp UI** — status bar, chat header, doodle wallpaper, bubble tails, read receipts (✓ / ✓✓ / blue ✓✓), light & dark mode, iPhone and Android layouts
+- **Rich messages** — emoji reactions, quoted replies, image attachments with captions, voice-note bubbles with waveform, large emoji-only messages, typing indicator
+- **Structure** — date separators (`Today`, `Yesterday`, …) and system notices (end-to-end-encryption line, missed calls, …)
+- **Deterministic device chrome** — configurable status-bar time and battery level, so the same chat always exports the same pixels
+- **Flexible export** — PNG / JPEG / WebP at 1×–3× scale, or copy straight to the clipboard
 
-## React Compiler
+## Quick start
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
+pnpm dev        # start the dev server
+pnpm test       # run the test suite
+pnpm build      # typecheck + production build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Built with React 19, TypeScript, Vite, and Tailwind CSS 4. Image export via [html-to-image](https://github.com/bubkoo/html-to-image).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Privacy
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Everything runs client-side. Chats, images, and exports **never leave your browser** — there is no backend, no upload, no tracking.
+
+## Responsible use
+
+This tool is for **mockups, demos, education, and entertainment only**.
+
+- Do **not** use generated screenshots to deceive, defraud, impersonate, or harass anyone, to fabricate evidence, or to spread misinformation.
+- Generated chats include an on-by-default watermark ("Fake chat — generated for illustration"). You can turn it off for legitimate creative work, but you remain responsible for how the images are used.
+- Depending on your jurisdiction, using fabricated conversations to harm others can be illegal.
+
+This project is not affiliated with, endorsed by, or connected to WhatsApp or Meta. "WhatsApp" is a trademark of its respective owner; the UI is imitated solely for illustration.
+
+## Roadmap
+
+See [ROADMAP.md](./ROADMAP.md) for the market analysis and the phased feature plan (group chats, animated exports, persistence/sharing, i18n, and more).
