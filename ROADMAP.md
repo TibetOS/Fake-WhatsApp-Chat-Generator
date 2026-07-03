@@ -1,13 +1,21 @@
 # Market & Technology Intelligence Roadmap
 ### Fake WhatsApp Chat Generator
 
-> **Prepared:** June 2026 · **Horizon:** ~12 months · **Audience:** maintainers & contributors
+> **Prepared:** June 2026 · **Last status update:** July 2026 · **Horizon:** ~12 months · **Audience:** maintainers & contributors
 >
 > This document is a market- and technology-intelligence synthesis. It maps the
 > current product against the competitive landscape and emerging WhatsApp/web
 > platform trends, then proposes a prioritized, phased roadmap of additions,
 > optimizations, and novel enhancements. Recommendations are tied to concrete
 > files in this repo so they are immediately actionable.
+>
+> **Implementation status (July 2026):** Phase 1 and the Phase 2 message-richness
+> set are implemented and **merged** (PRs #3–#13: CI/Dependabot, deterministic
+> chrome, date separators & system messages, theme engine, reactions & replies,
+> image messages, voice notes, emoji bubbles & typing indicator, export options,
+> responsible-use guardrails, autosave). Items in §4 are annotated inline.
+> Next up: JSON/`.txt` import, shareable URLs, bulk entry, then Phase 3
+> (group chats, video export).
 
 ---
 
@@ -142,25 +150,25 @@ Each item lists **Impact** (user/market value) and **Effort** (rough size).
 Ordering favors high-impact, additive changes that protect the privacy/perf moat.
 
 ### Theme: Realism & fidelity (core value)
-1. **Deterministic device chrome** — make status-bar time, battery %, signal, and
+1. ✅ **Done** (PR #4, merged) — **Deterministic device chrome** — make status-bar time, battery %, signal, and
    carrier configurable; remove non-deterministic `new Date()` from
    `StatusBar.tsx`. *Impact: High · Effort: S.* (Also unblocks export-determinism tests.)
-2. **Date separators & system messages** — replace hard-coded "today" in
+2. ✅ **Done** (PR #5, merged) — **Date separators & system messages** — replace hard-coded "today" in
    `ChatPreview.tsx` with per-message/auto date dividers; add "encrypted"/"missed
    call"/security system lines. *Impact: Med · Effort: S–M.*
-3. **Theme/Skin engine** — extract colors/metrics into a theme object so iPhone vs.
+3. ✅ **Done** (PR #6, merged) — **Theme/Skin engine** — extract colors/metrics into a theme object so iPhone vs.
    Android, light/dark, and *future WhatsApp redesigns* (rounded bubbles, Liquid
    Glass, bottom nav) are data, not forks. *Impact: High · Effort: M.* Foundational
    for keeping pace with §2.3.
 
 ### Theme: Rich message types (close the competitive gap)
-4. **Reactions & replies/quoted messages** — extend `Message` with `reactions` and
+4. ✅ **Done** (PR #7, merged) — **Reactions & replies/quoted messages** — extend `Message` with `reactions` and
    `replyTo`. *Impact: High · Effort: M.* Among the most-requested modern features.
-5. **Media messages** — image/sticker/document/location bubbles (local file → data
+5. ✅ **Done** (PR #8, images, merged) — **Media messages** — image/sticker/document/location bubbles (local file → data
    URL, never uploaded). *Impact: High · Effort: M.*
-6. **Voice-message bubbles** — waveform + duration + play UI (static is enough for
+6. ✅ **Done** (PR #9, merged) — **Voice-message bubbles** — waveform + duration + play UI (static is enough for
    screenshots). *Impact: High · Effort: M.* A signature competitor feature.
-7. **Larger-emoji & emoji-only bubbles**, typing indicator bubble. *Impact: Med · Effort: S.*
+7. ✅ **Done** (PR #10, merged) — **Larger-emoji & emoji-only bubbles**, typing indicator bubble. *Impact: Med · Effort: S.*
 
 ### Theme: Group chats (largest single gap)
 8. **Multi-participant model** — generalize sender from `me`/`them` to a participant
@@ -173,13 +181,13 @@ Ordering favors high-impact, additive changes that protect the privacy/perf moat
 9. **Animated video / GIF export** — paced reveals + typing animation via
    `MediaRecorder`/`ffmpeg.wasm`, fully client-side. *Impact: Very High · Effort: L.*
    Directly targets the TikTok/Reels segment competitors monetize.
-10. **Export options** — 2×/3× scale, JPG/WEBP/SVG, copy-to-clipboard,
+10. ✅ **Done** (PR #11, merged) — **Export options** — 2×/3× scale, JPG/WEBP/SVG, copy-to-clipboard,
     chat-only vs. full-device. *Impact: Med · Effort: S–M.*
 11. **Custom avatars & wallpaper** — upload/choose profile pictures and chat
     backgrounds. *Impact: Med · Effort: S–M.*
 
 ### Theme: Persistence, sharing & productivity
-12. **Autosave + import/export JSON** — `localStorage`; load real exported WhatsApp
+12. ✅ **Done** (PR #13, autosave half, merged) — **Autosave + import/export JSON** — `localStorage`; load real exported WhatsApp
     `.txt` chats. *Impact: High · Effort: M.* Import is a strong, low-competition feature.
 13. **Shareable URL state + template gallery** — URL-encoded conversations and
     starter templates; doubles as **programmatic-SEO** landing pages. *Impact: High · Effort: M.*
@@ -194,7 +202,7 @@ Ordering favors high-impact, additive changes that protect the privacy/perf moat
 17. **PWA / offline install**. *Impact: Med · Effort: S.*
 
 ### Theme: Trust, ethics & sustainability
-18. **Responsible-use guardrails** — optional default watermark + invisible C2PA/
+18. ✅ **Done** (PR #12, merged; C2PA metadata still open) — **Responsible-use guardrails** — optional default watermark + invisible C2PA/
     metadata, in-app disclaimer, README ethics section. *Impact: High (trust) · Effort: S.*
 19. **Monetization (privacy-first, optional)** — keep core free; a "Pro" tier
     (watermark-free, video export, batch, premium templates) and/or contextual,
