@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback } from "react"
-import { toPng } from "html-to-image"
-import type { Message, ChatConfig } from "./types"
+import { toCanvas } from "html-to-image"
+import type { Message, ChatConfig, ExportOptions } from "./types"
 import { ChatPreview } from "./components/ChatPreview"
 import { ControlPanel } from "./components/ControlPanel"
 
@@ -107,21 +107,44 @@ function App() {
     [],
   )
 
-  const handleExport = useCallback(async () => {
-    if (!phoneRef.current) return
-    try {
-      const dataUrl = await toPng(phoneRef.current, {
-        pixelRatio: 2,
-        cacheBust: true,
-      })
-      const link = document.createElement("a")
-      link.download = "whatsapp-chat.png"
-      link.href = dataUrl
-      link.click()
-    } catch (err) {
-      console.error("Export failed:", err)
-    }
-  }, [])
+  const handleExport = useCallback(
+    async ({ mode, format, scale }: ExportOptions) => {
+      if (!phoneRef.current) return
+      try {
+        const canvas = await toCanvas(phoneRef.current, {
+          pixelRatio: scale,
+          cacheBust: true,
+        })
+
+        if (mode === "copy") {
+          // Clipboard images are PNG-only across browsers.
+          const blob = await new Promise<Blob | null>((resolve) =>
+            canvas.toBlob(resolve, "image/png"),
+          )
+          if (!blob) throw new Error("Could not create image blob")
+          await navigator.clipboard.write([
+            new ClipboardItem({ "image/png": blob }),
+          ])
+          return
+        }
+
+        const mime =
+          format === "png"
+            ? "image/png"
+            : format === "jpeg"
+              ? "image/jpeg"
+              : "image/webp"
+        const link = document.createElement("a")
+        link.download = `whatsapp-chat.${format === "jpeg" ? "jpg" : format}`
+        link.href = canvas.toDataURL(mime, 0.95)
+        link.click()
+      } catch (err) {
+        console.error("Export failed:", err)
+        alert("Export failed. Please try again.")
+      }
+    },
+    [],
+  )
 
   return (
     <div className="min-h-screen bg-gray-100 py-6 px-4">

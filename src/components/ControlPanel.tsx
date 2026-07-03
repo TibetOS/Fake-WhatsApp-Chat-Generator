@@ -6,6 +6,8 @@ import type {
   MessageStatus,
   ChatConfig,
   PhoneType,
+  ExportFormat,
+  ExportOptions,
 } from "../types"
 
 type ControlPanelProps = {
@@ -16,7 +18,7 @@ type ControlPanelProps = {
   onDeleteMessage: (id: string) => void
   onMoveMessage: (id: string, direction: "up" | "down") => void
   onUpdateConfig: (config: ChatConfig) => void
-  onExport: () => void
+  onExport: (options: ExportOptions) => void
 }
 
 export function ControlPanel({
@@ -39,6 +41,8 @@ export function ControlPanel({
   const [image, setImage] = useState("")
   const [voiceDuration, setVoiceDuration] = useState("")
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [exportFormat, setExportFormat] = useState<ExportFormat>("png")
+  const [exportScale, setExportScale] = useState(2)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const isSystem = sender === "system"
@@ -137,13 +141,63 @@ export function ControlPanel({
 
   return (
     <div className="flex flex-col gap-4 w-full max-w-md">
-      {/* Export button */}
-      <button
-        onClick={onExport}
-        className="w-full py-2.5 bg-[#008069] hover:bg-[#006b57] text-white rounded-lg font-medium transition-colors cursor-pointer"
-      >
-        Export as PNG
-      </button>
+      {/* Export */}
+      <div className="bg-white rounded-xl p-4 shadow-sm flex flex-col gap-3">
+        <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+          Export
+        </h3>
+        <div className="flex gap-3">
+          <div className="flex-1">
+            <label className="block text-sm text-gray-600 mb-1">Format</label>
+            <select
+              aria-label="Export format"
+              value={exportFormat}
+              onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#008069]/30 focus:border-[#008069] bg-white"
+            >
+              <option value="png">PNG</option>
+              <option value="jpeg">JPEG</option>
+              <option value="webp">WebP</option>
+            </select>
+          </div>
+          <div className="flex-1">
+            <label className="block text-sm text-gray-600 mb-1">Scale</label>
+            <select
+              aria-label="Export scale"
+              value={exportScale}
+              onChange={(e) => setExportScale(Number(e.target.value))}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#008069]/30 focus:border-[#008069] bg-white"
+            >
+              <option value={1}>1× (375px)</option>
+              <option value={2}>2× (750px)</option>
+              <option value={3}>3× (1125px)</option>
+            </select>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() =>
+              onExport({
+                mode: "download",
+                format: exportFormat,
+                scale: exportScale,
+              })
+            }
+            className="flex-1 py-2.5 bg-[#008069] hover:bg-[#006b57] text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
+          >
+            Download {exportFormat.toUpperCase()}
+          </button>
+          <button
+            onClick={() =>
+              onExport({ mode: "copy", format: "png", scale: exportScale })
+            }
+            className="px-4 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-sm font-medium transition-colors cursor-pointer"
+            title="Copy PNG to clipboard"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
 
       {/* Chat Settings */}
       <div className="bg-white rounded-xl p-4 shadow-sm">
@@ -355,6 +409,7 @@ export function ControlPanel({
                   <span className="text-gray-400 font-normal">(optional)</span>
                 </label>
                 <select
+                  aria-label="Reply to message"
                   value={replyTo}
                   onChange={(e) => setReplyTo(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#008069]/30 focus:border-[#008069] bg-white"
