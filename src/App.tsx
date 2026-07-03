@@ -1,8 +1,10 @@
-import { useRef, useState, useCallback } from "react"
+import { useRef, useState, useCallback, useEffect } from "react"
 import { toCanvas } from "html-to-image"
 import type { Message, ChatConfig, ExportOptions } from "./types"
 import { ChatPreview } from "./components/ChatPreview"
 import { ControlPanel } from "./components/ControlPanel"
+
+const STORAGE_KEY = "fake-whatsapp-chat:v1"
 
 const INITIAL_MESSAGES: Message[] = [
   {
@@ -68,10 +70,63 @@ const INITIAL_CONFIG: ChatConfig = {
   showWatermark: true,
 }
 
+// Restore a previous session from localStorage; null when absent/corrupt.
+function loadSaved(): { messages: Message[]; config: ChatConfig } | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      !Array.isArray((parsed as { messages?: unknown }).messages) ||
+      typeof (parsed as { config?: unknown }).config !== "object"
+    ) {
+      return null
+    }
+    const saved = parsed as { messages: Message[]; config: ChatConfig }
+    return {
+      messages: saved.messages.filter(
+        (m) => m && typeof m.id === "string" && typeof m.text === "string",
+      ),
+      // Merge over defaults so configs saved before newer fields existed
+      // still load with sensible values.
+      config: { ...INITIAL_CONFIG, ...saved.config },
+    }
+  } catch {
+    return null
+  }
+}
+
 function App() {
-  const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES)
-  const [config, setConfig] = useState<ChatConfig>(INITIAL_CONFIG)
+  const [messages, setMessages] = useState<Message[]>(
+    () => loadSaved()?.messages ?? INITIAL_MESSAGES,
+  )
+  const [config, setConfig] = useState<ChatConfig>(
+    () => loadSaved()?.config ?? INITIAL_CONFIG,
+  )
   const phoneRef = useRef<HTMLDivElement>(null)
+
+  // Autosave. Chats with several images can exceed the localStorage quota;
+  // failing to save must never break the editor.
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ messages, config }))
+    } catch (err) {
+      console.warn("Autosave failed (storage quota?):", err)
+    }
+  }, [messages, config])
+
+  const handleReset = useCallback(() => {
+    if (!confirm("Reset the chat to the demo conversation?")) return
+    try {
+      localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      // Ignore storage failures; state reset below still applies.
+    }
+    setMessages(INITIAL_MESSAGES)
+    setConfig(INITIAL_CONFIG)
+  }, [])
 
   const handleAddMessage = useCallback(
     (msg: Omit<Message, "id">) => {
@@ -190,6 +245,7 @@ function App() {
             onMoveMessage={handleMoveMessage}
             onUpdateConfig={setConfig}
             onExport={handleExport}
+            onReset={handleReset}
           />
         </div>
       </div>

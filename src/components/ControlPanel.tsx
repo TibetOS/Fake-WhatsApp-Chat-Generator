@@ -19,6 +19,7 @@ type ControlPanelProps = {
   onMoveMessage: (id: string, direction: "up" | "down") => void
   onUpdateConfig: (config: ChatConfig) => void
   onExport: (options: ExportOptions) => void
+  onReset: () => void
 }
 
 export function ControlPanel({
@@ -30,6 +31,7 @@ export function ControlPanel({
   onMoveMessage,
   onUpdateConfig,
   onExport,
+  onReset,
 }: ControlPanelProps) {
   const [text, setText] = useState("")
   const [sender, setSender] = useState<MessageSender>("them")
@@ -657,6 +659,15 @@ export function ControlPanel({
           </div>
         )}
       </div>
+
+      {/* Reset (chat autosaves to this browser; this restores the demo) */}
+      <button
+        type="button"
+        onClick={onReset}
+        className="w-full py-2 text-sm text-gray-500 hover:text-red-500 transition-colors cursor-pointer"
+      >
+        Reset chat to demo conversation
+      </button>
     </div>
   )
 }

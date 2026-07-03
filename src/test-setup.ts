@@ -7,4 +7,9 @@ import { cleanup } from "@testing-library/react"
 // tests explicitly to keep each render isolated.
 afterEach(cleanup)
 
+// The app autosaves to localStorage; clear it so tests stay independent.
+afterEach(() => {
+  localStorage.clear()
+})
+
 Element.prototype.scrollIntoView = () => {}
