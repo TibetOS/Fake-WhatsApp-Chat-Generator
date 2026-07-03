@@ -1,8 +1,10 @@
-import { useRef, useState, useCallback } from "react"
+import { useRef, useState, useCallback, useEffect } from "react"
 import { toCanvas } from "html-to-image"
 import type { Message, ChatConfig, ExportOptions } from "./types"
 import { ChatPreview } from "./components/ChatPreview"
 import { ControlPanel } from "./components/ControlPanel"
+
+const STORAGE_KEY = "fake-whatsapp-chat:v1"
 
 const INITIAL_MESSAGES: Message[] = [
   {
@@ -68,10 +70,79 @@ const INITIAL_CONFIG: ChatConfig = {
   showWatermark: true,
 }
 
+// Restore a previous session from localStorage; null when absent/corrupt.
+function loadSaved(): { messages: Message[]; config: ChatConfig } | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      !Array.isArray((parsed as { messages?: unknown }).messages) ||
+      typeof (parsed as { config?: unknown }).config !== "object"
+    ) {
+      return null
+    }
+    const saved = parsed as { messages: Message[]; config: ChatConfig }
+    return {
+      messages: saved.messages.filter(
+        (m) =>
+          m &&
+          typeof m.id === "string" &&
+          typeof m.text === "string" &&
+          (m.sender === "me" || m.sender === "them" || m.sender === "system"),
+      ),
+      // Merge over defaults so configs saved before newer fields existed
+      // still load with sensible values.
+      config: { ...INITIAL_CONFIG, ...saved.config },
+    }
+  } catch {
+    return null
+  }
+}
+
 function App() {
-  const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES)
-  const [config, setConfig] = useState<ChatConfig>(INITIAL_CONFIG)
+  const [messages, setMessages] = useState<Message[]>(
+    () => loadSaved()?.messages ?? INITIAL_MESSAGES,
+  )
+  const [config, setConfig] = useState<ChatConfig>(
+    () => loadSaved()?.config ?? INITIAL_CONFIG,
+  )
   const phoneRef = useRef<HTMLDivElement>(null)
+
+  // Autosave, debounced: serializing chats with embedded images on every
+  // keystroke (contact name, battery slider…) would jank the UI. Failing to
+  // save must never break the editor.
+  useEffect(() => {
+    // Pristine state (first visit or just reset) keeps storage empty, so
+    // future versions of the demo conversation aren't shadowed by a saved
+    // copy of the old one.
+    if (messages === INITIAL_MESSAGES && config === INITIAL_CONFIG) {
+      try {
+        localStorage.removeItem(STORAGE_KEY)
+      } catch {
+        // Ignore storage failures.
+      }
+      return
+    }
+
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ messages, config }))
+      } catch (err) {
+        console.warn("Autosave failed (storage quota?):", err)
+      }
+    }, 1000)
+    return () => clearTimeout(timer)
+  }, [messages, config])
+
+  const handleReset = useCallback(() => {
+    if (!confirm("Reset the chat to the demo conversation?")) return
+    // The autosave effect sees the pristine references and clears storage.
+    setMessages(INITIAL_MESSAGES)
+    setConfig(INITIAL_CONFIG)
+  }, [])
 
   const handleAddMessage = useCallback(
     (msg: Omit<Message, "id">) => {
@@ -190,6 +261,7 @@ function App() {
             onMoveMessage={handleMoveMessage}
             onUpdateConfig={setConfig}
             onExport={handleExport}
+            onReset={handleReset}
           />
         </div>
       </div>

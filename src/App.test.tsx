@@ -352,6 +352,51 @@ describe("export options", () => {
   })
 })
 
+describe("autosave", () => {
+  it("restores the chat after unmounting and remounting", () => {
+    // Autosave is debounced; advance fake timers to flush the write.
+    vi.useFakeTimers()
+    try {
+      const first = render(<App />)
+      fireEvent.change(screen.getByPlaceholderText("Type your message..."), {
+        target: { value: "Persist me" },
+      })
+      fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
+      expect(screen.getAllByText("Persist me").length).toBeGreaterThan(0)
+      vi.advanceTimersByTime(1000)
+      first.unmount()
+    } finally {
+      vi.useRealTimers()
+    }
+
+    render(<App />)
+    expect(screen.getAllByText("Persist me").length).toBeGreaterThan(0)
+  })
+
+  it("reset restores the demo conversation", () => {
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true)
+    render(<App />)
+    fireEvent.change(screen.getByPlaceholderText("Type your message..."), {
+      target: { value: "Ephemeral" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /reset chat to demo/i }),
+    )
+
+    expect(screen.queryByText("Ephemeral")).not.toBeInTheDocument()
+    expect(screen.getAllByText(/Hey! How are you/).length).toBeGreaterThan(0)
+    confirmSpy.mockRestore()
+  })
+
+  it("ignores corrupt saved data and falls back to the demo", () => {
+    localStorage.setItem("fake-whatsapp-chat:v1", "{not json")
+    render(<App />)
+    expect(screen.getAllByText(/Hey! How are you/).length).toBeGreaterThan(0)
+  })
+})
+
 describe("responsible use", () => {
   it("shows the watermark by default and allows turning it off", () => {
     render(<App />)
