@@ -144,6 +144,16 @@ function App() {
     setConfig(INITIAL_CONFIG)
   }, [])
 
+  const handleBulkAdd = useCallback(
+    (msgs: Omit<Message, "id">[], replace: boolean) => {
+      setMessages((prev) => {
+        const withIds = msgs.map((m) => ({ ...m, id: crypto.randomUUID() }))
+        return replace ? withIds : [...prev, ...withIds]
+      })
+    },
+    [],
+  )
+
   const handleAddMessage = useCallback(
     (msg: Omit<Message, "id">) => {
       setMessages((prev) => [...prev, { ...msg, id: crypto.randomUUID() }])
@@ -262,6 +272,7 @@ function App() {
             onUpdateConfig={setConfig}
             onExport={handleExport}
             onReset={handleReset}
+            onBulkAdd={handleBulkAdd}
           />
         </div>
       </div>

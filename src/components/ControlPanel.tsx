@@ -9,6 +9,7 @@ import type {
   ExportFormat,
   ExportOptions,
 } from "../types"
+import { parseScript } from "../script-parser"
 
 type ControlPanelProps = {
   messages: Message[]
@@ -20,6 +21,7 @@ type ControlPanelProps = {
   onUpdateConfig: (config: ChatConfig) => void
   onExport: (options: ExportOptions) => void
   onReset: () => void
+  onBulkAdd: (msgs: Omit<Message, "id">[], replace: boolean) => void
 }
 
 export function ControlPanel({
@@ -32,6 +34,7 @@ export function ControlPanel({
   onUpdateConfig,
   onExport,
   onReset,
+  onBulkAdd,
 }: ControlPanelProps) {
   const [text, setText] = useState("")
   const [sender, setSender] = useState<MessageSender>("them")
@@ -45,9 +48,26 @@ export function ControlPanel({
   const [editingId, setEditingId] = useState<string | null>(null)
   const [exportFormat, setExportFormat] = useState<ExportFormat>("png")
   const [exportScale, setExportScale] = useState(2)
+  const [script, setScript] = useState("")
+  const [replaceOnBulk, setReplaceOnBulk] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const isSystem = sender === "system"
+
+  const handleBulkAdd = () => {
+    // Start bulk timestamps from the compose form's Time field.
+    const parsed = parseScript(script, timestamp)
+    if (parsed.length === 0) return
+    if (
+      replaceOnBulk &&
+      messages.length > 0 &&
+      !confirm(`Replace the existing ${messages.length} messages?`)
+    ) {
+      return
+    }
+    onBulkAdd(parsed, replaceOnBulk)
+    setScript("")
+  }
 
   const clearImage = () => {
     setImage("")
@@ -565,6 +585,44 @@ export function ControlPanel({
           </div>
         </div>
       </form>
+
+      {/* Bulk add from a script */}
+      <div className="bg-white rounded-xl p-4 shadow-sm flex flex-col gap-3">
+        <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+          Bulk Add
+        </h3>
+        <textarea
+          value={script}
+          onChange={(e) => setScript(e.target.value)}
+          placeholder={"Me: Hey, are you coming?\nSarah: On my way! 🚗"}
+          rows={4}
+          aria-label="Dialogue script"
+          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm resize-none font-mono focus:outline-none focus:ring-2 focus:ring-[#008069]/30 focus:border-[#008069]"
+        />
+        <p className="text-xs text-gray-400 -mt-1">
+          One “Name: message” per line. “Me”, “You”, or “I” become sent
+          messages; anyone else is the contact. Timestamps advance one minute
+          per message.
+        </p>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleBulkAdd}
+            className="flex-1 py-2.5 bg-[#008069] hover:bg-[#006b57] text-white rounded-lg text-sm font-medium transition-colors cursor-pointer"
+          >
+            Add to chat
+          </button>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={replaceOnBulk}
+              onChange={(e) => setReplaceOnBulk(e.target.checked)}
+              className="w-4 h-4 accent-[#008069]"
+            />
+            <span className="text-sm text-gray-700">Replace existing</span>
+          </label>
+        </div>
+      </div>
 
       {/* Messages List */}
       <div className="bg-white rounded-xl p-4 shadow-sm">
