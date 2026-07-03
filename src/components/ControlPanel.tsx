@@ -247,6 +247,19 @@ export function ControlPanel({
             />
             <span className="text-sm text-gray-700">Dark Mode</span>
           </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={config.showTyping}
+              onChange={(e) =>
+                onUpdateConfig({ ...config, showTyping: e.target.checked })
+              }
+              className="w-4 h-4 accent-[#008069]"
+            />
+            <span className="text-sm text-gray-700">
+              Show typing indicator
+            </span>
+          </label>
         </div>
       </div>
 

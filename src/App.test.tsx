@@ -315,6 +315,61 @@ describe("voice notes", () => {
     expect(screen.queryByPlaceholderText("0:14")).not.toBeInTheDocument()
   })
 
+  it("renders emoji-only messages large without a bubble", () => {
+    render(<App />)
+    fireEvent.change(screen.getByPlaceholderText("Type your message..."), {
+      target: { value: "😂🔥" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
+
+    const bubbles = screen.getAllByText("😂🔥")
+    // The preview copy gets the enlarged font class.
+    expect(
+      bubbles.some((el) => el.className.includes("text-[38px]")),
+    ).toBe(true)
+  })
+
+  it("renders flags, spaced emojis, and ZWJ sequences as big emoji", () => {
+    render(<App />)
+    const textarea = screen.getByPlaceholderText("Type your message...")
+    const addBtn = screen.getByRole("button", { name: "Add Message" })
+
+    // Flag (regional indicators) + space + emoji, and a triple family
+    // ZWJ sequence (33 chars — over the old 32 cap) must both go large.
+    for (const value of ["🇺🇸 🔥", "👨‍👩‍👧‍👦👨‍👩‍👧‍👦👨‍👩‍👧‍👦"]) {
+      fireEvent.change(textarea, { target: { value } })
+      fireEvent.click(addBtn)
+      const nodes = screen.getAllByText(value)
+      expect(
+        nodes.some((el) => el.className.includes("text-[38px]")),
+      ).toBe(true)
+    }
+  })
+
+  it("keeps normal styling for mixed emoji-and-text messages", () => {
+    render(<App />)
+    fireEvent.change(screen.getByPlaceholderText("Type your message..."), {
+      target: { value: "nice 😂" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Add Message" }))
+
+    const bubbles = screen.getAllByText("nice 😂")
+    expect(
+      bubbles.every((el) => !el.className.includes("text-[38px]")),
+    ).toBe(true)
+  })
+
+  it("toggles the typing indicator bubble", () => {
+    render(<App />)
+    expect(screen.queryByLabelText("typing indicator")).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /typing/i }))
+    expect(screen.getByLabelText("typing indicator")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /typing/i }))
+    expect(screen.queryByLabelText("typing indicator")).not.toBeInTheDocument()
+  })
+
   it("round-trips voice duration through the edit flow", () => {
     render(<App />)
     fireEvent.change(screen.getByPlaceholderText("0:14"), {

@@ -22,6 +22,26 @@ const WAVEFORM_HEIGHTS = [
   13, 8, 4, 6, 9, 7, 5, 3,
 ]
 
+// WhatsApp renders short emoji-only messages large and without a bubble.
+function isBigEmoji(text: string): boolean {
+  const t = text.trim()
+  // 64 leaves room for three ZWJ sequences (a family emoji is ~11 units).
+  if (!t || t.length > 64) return false
+  // Degrade to a normal bubble on engines without Intl.Segmenter.
+  if (typeof Intl === "undefined" || !Intl.Segmenter) return false
+  const clusters = [
+    ...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(t),
+  ]
+    .map((s) => s.segment)
+    // Spaces/newlines between emojis don't disqualify ("😂 🔥").
+    .filter((c) => !/^\s+$/.test(c))
+  if (clusters.length === 0 || clusters.length > 3) return false
+  // Regional indicators (flag pairs like 🇺🇸) lack Extended_Pictographic.
+  return clusters.every((c) =>
+    /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]/u.test(c),
+  )
+}
+
 export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps) {
   const isSent = message.sender === "me"
 
@@ -33,6 +53,8 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
   const timestampColor = theme.bubble.timestamp
   const hasReactions = Boolean(message.reactions?.trim())
   const isVoice = Boolean(message.voiceDuration?.trim())
+  const emojiOnly =
+    !isVoice && !message.image && !quote && isBigEmoji(message.text)
 
   return (
     <div
@@ -41,15 +63,17 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
       style={{ marginBottom: hasReactions ? "16px" : "2px" }}
     >
       <div
-        className="relative max-w-[65%] rounded-lg shadow-xs"
+        className={`relative max-w-[65%] rounded-lg ${
+          emojiOnly ? "" : "shadow-xs"
+        }`}
         style={{
-          backgroundColor: bgColor,
-          padding: "6px 7px 8px 9px",
+          backgroundColor: emojiOnly ? "transparent" : bgColor,
+          padding: emojiOnly ? "2px 0" : "6px 7px 8px 9px",
           borderTopLeftRadius: !isSent && showTail ? 0 : undefined,
           borderTopRightRadius: isSent && showTail ? 0 : undefined,
         }}
       >
-        {showTail && (
+        {showTail && !emojiOnly && (
           <div
             className="absolute top-0"
             style={{
@@ -134,15 +158,21 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
         {!isVoice && message.text && (
           <div className="relative">
             <span
-              className="text-[14.2px] leading-[19px] whitespace-pre-wrap break-words"
+              className={`whitespace-pre-wrap break-words ${
+                emojiOnly
+                  ? "text-[38px] leading-[44px]"
+                  : "text-[14.2px] leading-[19px]"
+              }`}
               style={{ color: textColor }}
             >
               {message.text}
             </span>
-            <span
-              className="inline-block align-middle"
-              style={{ width: isSent ? "68px" : "46px" }}
-            />
+            {!emojiOnly && (
+              <span
+                className="inline-block align-middle"
+                style={{ width: isSent ? "68px" : "46px" }}
+              />
+            )}
           </div>
         )}
 
@@ -153,13 +183,15 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
           // bubble's bottom — render it in-flow instead: right-justified, or
           // spread across the row for voice notes (duration left, time right).
           className={`flex items-center gap-[3px] relative ${
-            !isVoice && message.text
+            !isVoice && !emojiOnly && message.text
               ? "float-right"
               : isVoice
                 ? "justify-between"
                 : "justify-end"
           }`}
-          style={{ marginTop: !isVoice && message.text ? "-10px" : "0px" }}
+          style={{
+            marginTop: !isVoice && !emojiOnly && message.text ? "-10px" : "0px",
+          }}
         >
           {isVoice && (
             <span

@@ -189,7 +189,7 @@ export const ChatPreview = forwardRef<HTMLDivElement, ChatPreviewProps>(
 
     useEffect(() => {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-    }, [messages])
+    }, [messages, config.showTyping])
 
     const frameRadius = isIPhone ? "44px" : "32px"
     const frameHeight = isIPhone ? "740px" : "700px"
@@ -267,6 +267,43 @@ export const ChatPreview = forwardRef<HTMLDivElement, ChatPreviewProps>(
                 />
               )
             })}
+
+            {config.showTyping && (
+              <div className="flex justify-start px-[3%] mt-[2px]">
+                <div
+                  aria-label="typing indicator"
+                  className="relative rounded-lg shadow-xs flex items-center gap-[4px]"
+                  style={{
+                    backgroundColor: theme.bubble.receivedBackground,
+                    padding: "10px 12px",
+                    borderTopLeftRadius: 0,
+                  }}
+                >
+                  <div
+                    className="absolute top-0"
+                    style={{
+                      left: "-8px",
+                      width: 0,
+                      height: 0,
+                      borderTop: `6px solid ${theme.bubble.receivedBackground}`,
+                      borderLeft: "8px solid transparent",
+                    }}
+                  />
+                  {[0.35, 0.6, 0.9].map((opacity) => (
+                    <span
+                      key={opacity}
+                      className="rounded-full"
+                      style={{
+                        width: "7px",
+                        height: "7px",
+                        backgroundColor: theme.bubble.timestamp,
+                        opacity,
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           <div ref={messagesEndRef} />
         </div>
