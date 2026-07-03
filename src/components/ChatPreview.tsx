@@ -304,6 +304,21 @@ export const ChatPreview = forwardRef<HTMLDivElement, ChatPreviewProps>(
                 </div>
               </div>
             )}
+
+            {config.showWatermark && (
+              <div className="flex justify-center mt-2">
+                <span
+                  className="text-[9px] tracking-wide px-1.5 py-[1px] rounded"
+                  style={{
+                    color: theme.pill.text,
+                    backgroundColor: theme.pill.background,
+                    opacity: 0.75,
+                  }}
+                >
+                  Fake chat — generated for illustration
+                </span>
+              </div>
+            )}
           </div>
           <div ref={messagesEndRef} />
         </div>

@@ -65,6 +65,7 @@ const INITIAL_CONFIG: ChatConfig = {
   statusBarTime: "9:41",
   batteryLevel: 100,
   showTyping: false,
+  showWatermark: true,
 }
 
 function App() {
@@ -192,6 +193,13 @@ function App() {
           />
         </div>
       </div>
+
+      {/* Responsible-use disclaimer */}
+      <p className="text-center text-xs text-gray-400 mt-8 max-w-xl mx-auto">
+        For mockups, demos, and entertainment only. Do not use generated
+        screenshots to deceive, defraud, impersonate, or harm anyone.
+        Everything you create stays in your browser — nothing is uploaded.
+      </p>
     </div>
   )
 }

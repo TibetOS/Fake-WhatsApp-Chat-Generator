@@ -352,6 +352,28 @@ describe("export options", () => {
   })
 })
 
+describe("responsible use", () => {
+  it("shows the watermark by default and allows turning it off", () => {
+    render(<App />)
+    expect(
+      screen.getByText("Fake chat — generated for illustration"),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /watermark/i }))
+
+    expect(
+      screen.queryByText("Fake chat — generated for illustration"),
+    ).not.toBeInTheDocument()
+  })
+
+  it("shows the responsible-use disclaimer", () => {
+    render(<App />)
+    expect(
+      screen.getByText(/mockups, demos, and entertainment only/i),
+    ).toBeInTheDocument()
+  })
+})
+
 describe("voice notes", () => {
   it("adds a voice note without text and renders duration in the bubble", () => {
     render(<App />)
