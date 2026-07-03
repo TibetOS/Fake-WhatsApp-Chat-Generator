@@ -16,6 +16,9 @@ export type Message = {
   reactions?: string
   // id of the message this one quotes (WhatsApp-style reply).
   replyTo?: string
+  // Optional image attachment (data URL, read locally — never uploaded),
+  // rendered above the caption text.
+  image?: string
 }
 
 export type PhoneType = "iphone" | "android"

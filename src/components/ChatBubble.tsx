@@ -79,22 +79,44 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
           </div>
         )}
 
-        <div className="relative">
-          <span
-            className="text-[14.2px] leading-[19px] whitespace-pre-wrap break-words"
-            style={{ color: textColor }}
-          >
-            {message.text}
-          </span>
-          <span
-            className="inline-block align-middle"
-            style={{ width: isSent ? "68px" : "46px" }}
+        {message.image && (
+          <img
+            src={message.image}
+            alt="attached image"
+            className="rounded-md block"
+            style={{
+              maxWidth: "100%",
+              maxHeight: "260px",
+              objectFit: "cover",
+              marginBottom: message.text ? "4px" : "2px",
+            }}
           />
-        </div>
+        )}
+
+        {message.text && (
+          <div className="relative">
+            <span
+              className="text-[14.2px] leading-[19px] whitespace-pre-wrap break-words"
+              style={{ color: textColor }}
+            >
+              {message.text}
+            </span>
+            <span
+              className="inline-block align-middle"
+              style={{ width: isSent ? "68px" : "46px" }}
+            />
+          </div>
+        )}
 
         <div
-          className="float-right flex items-center gap-[3px] relative"
-          style={{ marginTop: "-10px" }}
+          // With caption text the timestamp floats into the reserved spacer on
+          // the last line. Without text the bubble has no in-flow content
+          // after the image to contain the float, so it would overflow the
+          // bubble's bottom — render it in-flow and right-justified instead.
+          className={`flex items-center gap-[3px] relative ${
+            message.text ? "float-right" : "justify-end"
+          }`}
+          style={{ marginTop: message.text ? "-10px" : "0px" }}
         >
           <span
             className="text-[11px] leading-[15px]"
