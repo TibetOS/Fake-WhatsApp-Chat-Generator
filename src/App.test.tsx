@@ -330,18 +330,25 @@ describe("export options", () => {
 
   it("copies a PNG to the clipboard", async () => {
     const write = vi.fn(async () => {})
-    Object.assign(navigator, { clipboard: { write } })
-    ;(globalThis as Record<string, unknown>).ClipboardItem = class {
-      items: Record<string, Blob>
-      constructor(items: Record<string, Blob>) {
-        this.items = items
-      }
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { write } })
+    vi.stubGlobal(
+      "ClipboardItem",
+      class {
+        items: Record<string, Blob>
+        constructor(items: Record<string, Blob>) {
+          this.items = items
+        }
+      },
+    )
+    try {
+      render(<App />)
+
+      fireEvent.click(screen.getByRole("button", { name: "Copy" }))
+
+      await waitFor(() => expect(write).toHaveBeenCalled())
+    } finally {
+      vi.unstubAllGlobals()
     }
-    render(<App />)
-
-    fireEvent.click(screen.getByRole("button", { name: "Copy" }))
-
-    await waitFor(() => expect(write).toHaveBeenCalled())
   })
 })
 

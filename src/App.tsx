@@ -117,6 +117,12 @@ function App() {
         })
 
         if (mode === "copy") {
+          // Clipboard API needs a secure context (HTTPS) and a modern browser.
+          if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+            throw new Error(
+              "Copying images requires a modern browser and HTTPS.",
+            )
+          }
           // Clipboard images are PNG-only across browsers.
           const blob = await new Promise<Blob | null>((resolve) =>
             canvas.toBlob(resolve, "image/png"),
@@ -137,10 +143,17 @@ function App() {
         const link = document.createElement("a")
         link.download = `whatsapp-chat.${format === "jpeg" ? "jpg" : format}`
         link.href = canvas.toDataURL(mime, 0.95)
+        // Firefox ignores clicks on anchors that aren't in the document.
+        document.body.appendChild(link)
         link.click()
+        link.remove()
       } catch (err) {
         console.error("Export failed:", err)
-        alert("Export failed. Please try again.")
+        alert(
+          err instanceof Error && err.message
+            ? err.message
+            : "Export failed. Please try again.",
+        )
       }
     },
     [],

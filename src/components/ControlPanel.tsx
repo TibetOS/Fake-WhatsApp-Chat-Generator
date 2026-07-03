@@ -148,8 +148,14 @@ export function ControlPanel({
         </h3>
         <div className="flex gap-3">
           <div className="flex-1">
-            <label className="block text-sm text-gray-600 mb-1">Format</label>
+            <label
+              htmlFor="export-format"
+              className="block text-sm text-gray-600 mb-1"
+            >
+              Format
+            </label>
             <select
+              id="export-format"
               aria-label="Export format"
               value={exportFormat}
               onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
@@ -161,8 +167,14 @@ export function ControlPanel({
             </select>
           </div>
           <div className="flex-1">
-            <label className="block text-sm text-gray-600 mb-1">Scale</label>
+            <label
+              htmlFor="export-scale"
+              className="block text-sm text-gray-600 mb-1"
+            >
+              Scale
+            </label>
             <select
+              id="export-scale"
               aria-label="Export scale"
               value={exportScale}
               onChange={(e) => setExportScale(Number(e.target.value))}
