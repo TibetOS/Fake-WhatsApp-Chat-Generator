@@ -15,6 +15,13 @@ type ChatBubbleProps = {
   quote?: QuoteInfo
 }
 
+// Fixed bar heights (px) so voice-note waveforms are identical on every
+// render and export — no randomness.
+const WAVEFORM_HEIGHTS = [
+  4, 7, 10, 13, 9, 6, 11, 14, 8, 5, 9, 12, 15, 10, 6, 4, 8, 12, 9, 5, 7, 11,
+  13, 8, 4, 6, 9, 7, 5, 3,
+]
+
 export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps) {
   const isSent = message.sender === "me"
 
@@ -25,6 +32,7 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
   const textColor = theme.bubble.text
   const timestampColor = theme.bubble.timestamp
   const hasReactions = Boolean(message.reactions?.trim())
+  const isVoice = Boolean(message.voiceDuration?.trim())
 
   return (
     <div
@@ -79,7 +87,37 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
           </div>
         )}
 
-        {message.image && (
+        {isVoice && (
+          <div
+            className="flex items-center gap-2 py-1"
+            style={{ minWidth: "190px" }}
+          >
+            {/* Play button */}
+            <svg width="24" height="24" viewBox="0 0 24 24" fill={textColor}>
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            {/* Static waveform — spreads to fill however wide the bubble gets */}
+            <div
+              className="flex items-center justify-between flex-1"
+              style={{ height: "17px" }}
+            >
+              {WAVEFORM_HEIGHTS.map((h, i) => (
+                <span
+                  key={i}
+                  className="rounded-full flex-shrink-0"
+                  style={{
+                    width: "3px",
+                    height: `${h}px`,
+                    backgroundColor: textColor,
+                    opacity: 0.4,
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {!isVoice && message.image && (
           <img
             src={message.image}
             alt="attached image"
@@ -93,7 +131,7 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
           />
         )}
 
-        {message.text && (
+        {!isVoice && message.text && (
           <div className="relative">
             <span
               className="text-[14.2px] leading-[19px] whitespace-pre-wrap break-words"
@@ -112,21 +150,36 @@ export function ChatBubble({ message, theme, showTail, quote }: ChatBubbleProps)
           // With caption text the timestamp floats into the reserved spacer on
           // the last line. Without text the bubble has no in-flow content
           // after the image to contain the float, so it would overflow the
-          // bubble's bottom — render it in-flow and right-justified instead.
+          // bubble's bottom — render it in-flow instead: right-justified, or
+          // spread across the row for voice notes (duration left, time right).
           className={`flex items-center gap-[3px] relative ${
-            message.text ? "float-right" : "justify-end"
+            !isVoice && message.text
+              ? "float-right"
+              : isVoice
+                ? "justify-between"
+                : "justify-end"
           }`}
-          style={{ marginTop: message.text ? "-10px" : "0px" }}
+          style={{ marginTop: !isVoice && message.text ? "-10px" : "0px" }}
         >
-          <span
-            className="text-[11px] leading-[15px]"
-            style={{ color: timestampColor }}
-          >
-            {message.timestamp}
-          </span>
-          {isSent && (
-            <CheckMark status={message.status} theme={theme} />
+          {isVoice && (
+            <span
+              className="text-[11px] leading-[15px]"
+              style={{ color: timestampColor }}
+            >
+              {message.voiceDuration}
+            </span>
           )}
+          <div className="flex items-center gap-[3px]">
+            <span
+              className="text-[11px] leading-[15px]"
+              style={{ color: timestampColor }}
+            >
+              {message.timestamp}
+            </span>
+            {isSent && (
+              <CheckMark status={message.status} theme={theme} />
+            )}
+          </div>
         </div>
 
         {hasReactions && (

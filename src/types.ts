@@ -19,6 +19,9 @@ export type Message = {
   // Optional image attachment (data URL, read locally — never uploaded),
   // rendered above the caption text.
   image?: string
+  // Renders the bubble as a voice note (play button + static waveform) with
+  // this duration label (e.g. "0:14"). Takes precedence over text and image.
+  voiceDuration?: string
 }
 
 export type PhoneType = "iphone" | "android"
